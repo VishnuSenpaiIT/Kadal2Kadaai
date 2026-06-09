@@ -27,11 +27,12 @@ class AuthService
         return DB::transaction(function () use ($data, $ip, $userAgent) {
             $user = User::create([
                 'first_name' => $data['first_name'],
-                'last_name' => $data['last_name'],
+                'last_name' => $data['last_name'] ?? null,
                 'email' => $data['email'],
                 'contact_number' => $data['contact_number'],
-                'district' => $data['district'],
-                'pincode' => $data['pincode'],
+                'state' => $data['state'] ?? null,
+                'district' => $data['district'] ?? null,
+                'pincode' => $data['pincode'] ?? null,
                 'password' => Hash::make($data['password']),
                 'status' => 'active',
             ]);
@@ -58,7 +59,7 @@ class AuthService
     {
         $user = User::where('email', $email)->first();
 
-        if (!$user || !Hash::check($password, $user->password) || $user->status !== 'active') {
+        if (!$user || !Hash::check($password, $user->password) || !$user->isActive()) {
             if ($user) {
                 $this->auditLogService->log($user->id, 'failed_login', 'Failed login attempt', $ip, $userAgent);
             }
